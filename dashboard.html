@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - CMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- bootstrap icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* modern overall look */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            position: relative;
+            overflow-x: hidden;
+        }
+        /* decorative blobs */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        body::before {
+            width: 600px;
+            height: 600px;
+            background: #667eea;
+            top: -200px;
+            left: -200px;
+        }
+        body::after {
+            width: 500px;
+            height: 500px;
+            background: #764ba2;
+            bottom: -150px;
+            right: -150px;
+        }
+        .main-content {
+            background: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 30px;
+            min-height: 100vh;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar .profile img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+        .sidebar .profile h5 {
+            margin: 0;
+            font-size: 1rem;
+            color: #f8f9fa;
+        }
+        .sidebar .nav-link {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            text-decoration: none;
+        }
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,0.2);
+        }
+        .sidebar .catalog-item { display:flex; align-items:center; gap:8px; justify-content:space-between; padding:6px 4px; }
+        .sidebar .catalog-item .name { color: #f8f9fa; }
+        .sidebar .att-btn { background: transparent; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 2px 6px; border-radius:6px; font-size:0.85rem; }
+
+        /* Header Box Styles */
+        .college-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .college-header .header-content {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .college-header .logo-section {
+            flex-shrink: 0;
+        }
+        .college-header .logo-section img {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .college-header .details-section {
+            flex-grow: 1;
+        }
+        .college-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .college-header .subtitle {
+            font-size: 1.1rem;
+            margin: 5px 0;
+            opacity: 0.95;
+        }
+        .college-header .location {
+            font-size: 1rem;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+        .college-header .location i {
+            margin-right: 5px;
+        }
+        /* student details enhancements */
+        .page-header h2 {
+            color: #4a148c;
+            font-weight: 600;
+        }
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 1rem;
+            --bs-breadcrumb-divider: ">";
+        }
+        .breadcrumb .breadcrumb-item a {
+            color: #4a148c;
+            text-decoration: none;
+        }
+        .breadcrumb .breadcrumb-item.active {
+            color: #757575;
+        }
+        .about-card {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border: 3px solid #e1bee7;
+        }
+        .about-card h3 {
+            color: #4a148c;
+        }
+        .about-info strong {
+            color: #4a148c;
+        }
+        /* subject badges */
+        .subject-badges {
+            margin-top: 10px;
+        }
+        .subject-badges .badge {
+            background: #e1bee7;
+            color: #4a148c;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            padding: 0.5rem 0.75rem;
+        }
+        /* rounded card and form control polish */
+        .card.rounded-lg {
+            border-radius: 12px;
+            overflow: hidden;
+            border: none;
+        }
+        .card .card-body { padding: 1.25rem; }
+        .form-control.soft {
+            border-radius: 10px;
+            border: 1px solid rgba(74,20,140,0.12);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+            padding: .5rem .75rem;
+            background: linear-gradient(180deg, #ffffff, #fbf8ff);
+        }
+        .btn-pill { border-radius: 999px; }
+        .subject-icon {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: rgba(74,20,140,0.08);
+            color: #4a148c;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="d-flex">
+
+<!-- Sidebar -->
+<div class="sidebar bg-dark text-white vh-100" style="width:250px;">
+    <div class="profile text-center p-3">
+        <img src="https://twemoji.maxcdn.com/v/latest/72x72/1f464.png" alt="Student Photo" class="rounded-circle mb-2" />
+        <h5 id="studentName">Student Name</h5>
+        
+    </div>
+    <hr class="bg-secondary">
+    <ul class="nav flex-column px-2">
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="student-details"><i class="bi bi-person"></i> Student Details</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="dashboard-content"><i class="bi bi-house"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="attendance-content"><i class="bi bi-calendar-check"></i> Attendance</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="subjects-content"><i class="bi bi-book"></i> Subjects</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="marks-content"><i class="bi bi-journal-text"></i> Marks</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="notes-content"><i class="bi bi-file-text"></i> Notes</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="test-content"><i class="bi bi-clipboard-check"></i> Tests</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="#" data-target="results-content"><i class="bi bi-bar-chart"></i> Results</a></li>
+        <li class="nav-item"><a class="nav-link text-danger" href="index.html"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="container-fluid p-4 main-content">
+    <!-- College Header Box -->
+    <div class="college-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="https://via.placeholder.com/100/667eea/ffffff?text=NAAC" alt="College Logo" />
+            </div>
+            <div class="details-section">
+                <h1>NAAC University</h1>
+                <p class="subtitle">NAAC Affiliated Institution</p>
+                <p class="location">
+                    ðŸ“ 123 Education Street, University Campus, New Delhi - 110001 | 
+                    <span>Phone: +91-11-2345-6789 | Email: info@naacuniversity.edu</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Details Section -->
+    <div id="student-details" class="section">
+        <div class="page-header">
+            <h2>Student Details</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Students</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Student Details</li>
+                </ol>
+            </nav>
+        </div>
+
+        <div class="about-card mb-5">
+            <div class="text-left">
+                <img src="https://twemoji.maxcdn.com/v/latest/72x72/1f464.png" alt="Student Photo" class="rounded-circle profile-pic mb-3" />
+                <h3>John Doe</h3>
+                <p>Student</p>
+            </div>
+            <div class="about-info row mt-4">
+                <div class="col-sm-6 mb-2"><strong>First Name:</strong> John</div>
+                <div class="col-sm-6 mb-2"><strong>Last Name:</strong> Doe</div>
+                <div class="col-sm-6 mb-2"><strong>Father Name:</strong> Robert Doe</div>
+                <div class="col-sm-6 mb-2"><strong>Mother Name:</strong> Linda Doe</div>
+                <div class="col-sm-6 mb-2"><strong>Father Occupation:</strong> Engineer</div>
+                <div class="col-sm-6 mb-2"><strong>Mother Occupation:</strong> Teacher</div>
+                <div class="col-sm-6 mb-2"><strong>Date of Birth:</strong> 2004-05-12</div>
+                <div class="col-sm-6 mb-2"><strong>Religion:</strong> Hindu</div>
+                <div class="col-sm-6 mb-2"><strong>Class:</strong> 12</div>
+                <div class="col-sm-6 mb-2"><strong>Section:</strong> A</div>
+                <div class="col-sm-6 mb-2"><strong>Admission Date:</strong> 2020-06-15</div>
+                <div class="col-sm-6 mb-2"><strong>Blood Group:</strong> O+</div>
+                <div class="col-sm-6 mb-2"><strong>Nationality:</strong> Indian</div>
+                <div class="col-sm-6 mb-2"><strong>Admission Number:</strong> 123456</div>
+                <div class="col-sm-6 mb-2"><strong>Address:</strong> 123 Education Street, University Campus, New Delhi - 110001</div>
+                <div class="col-sm-6 mb-2"><strong>Contact Number:</strong> +91-9876543210</div>
+                <div class="col-sm-6 mb-2"><strong>Email:</strong> john.doe@example.com</div>
+                <div class="col-sm-6 mb-2"><strong>District:</strong> Delhi</div>
+                
+            </div>
+            <div id="subjectDisplay" class="mt-3 subject-badges">
+                <!-- subjects will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-content" class="section active">
+        <h2>Student Dashboard</h2>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card shadow p-3 text-center">
+                    <h5>Attendance</h5>
+                    <h3>85%</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow p-3 text-center">
+                    <h5>CGPA</h5>
+                    <h3>8.2</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow p-3 text-center">
+                    <h5>Total Subjects</h5>
+                    <h3>6</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Section -->
+    <div id="attendance-content" class="section">
+        <h2>Attendance Records</h2>
+        <div id="attendanceSubjects" class="mb-3">
+            <!-- subject cards injected here -->
+        </div>
+        <div id="attendanceArea">
+            <p>Select a subject above to view or mark attendance.</p>
+        </div>
+    </div>
+
+    <!-- Subjects Section -->
+    <div id="subjects-content" class="section">
+        <h2>Assigned Subjects</h2>
+        <div id="subjectsArea" class="row g-3 mt-1"></div>
+    </div>
+
+    <!-- Marks Section -->
+    <div id="marks-content" class="section">
+        <h2>Marks Overview</h2>
+        <table class="table table-striped mt-3" style="max-width:600px;">
+            <thead><tr><th>Subject</th><th>Marks</th></tr></thead>
+            <tbody>
+                <tr><td>Mathematics</td><td>85</td></tr>
+                <tr><td>Programming</td><td>90</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Notes Section -->
+    <div id="notes-content" class="section">
+        <h2>Uploaded Notes</h2>
+        <p>No notes available.</p>
+    </div>
+
+    <!-- Tests Section -->
+    <div id="test-content" class="section">
+        <h2>Scheduled Tests</h2>
+        <div id="testsList">
+            <p>No tests assigned yet.</p>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-content" class="section">
+        <h2>Test Results</h2>
+        <div id="results-container">
+            <p>Results will be displayed here.</p>
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+    // Initialize when DOM is ready
+    window.addEventListener('load', function() {
+        initializeNavigation();
+        // Show dashboard by default
+        showSection('dashboard-content');
+    });
+
+    function initializeNavigation() {
+        const navLinks = document.querySelectorAll('.sidebar .nav-link');
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const target = this.getAttribute('data-target');
+                
+                // Only prevent default for links with data-target (not logout)
+                if (target) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all nav links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Show the target section
+                    showSection(target);
+                }
+            });
+        });
+    }
+
+    function showSection(sectionId) {
+        // Hide all sections
+        const allSections = document.querySelectorAll('.section');
+        allSections.forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Show the requested section
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) {
+            targetSection.classList.add('active');
+            console.log('Showing section: ' + sectionId);
+        } else {
+            console.log('Section not found: ' + sectionId);
+        }
+    }
+
+    // utility to escape html
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, function(m) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m];
+        });
+    }
+    // utility to load assigned tests from localStorage
+    function loadAssignedTests() {
+        return JSON.parse(localStorage.getItem('assignedTests') || '[]');
+    }
+
+    // availableSubjects catalog helpers
+    function loadAvailableSubjects() {
+        return JSON.parse(localStorage.getItem('availableSubjects') || '[]');
+    }
+    function saveAvailableSubjects(arr) {
+        localStorage.setItem('availableSubjects', JSON.stringify(arr));
+    }
+
+    // hide any unwanted subjects (case-insensitive)
+    function isBlacklistedSubject(name) {
+        if (!name) return false;
+        const n = name.toLowerCase().trim();
+        return n === 'data structure' || n === 'data structures';
+    }
+
+    // utility to load subject assignments
+    function loadSubjectAssignments() {
+        return JSON.parse(localStorage.getItem('studentSubjects') || '{}');
+    }
+
+    function renderTestsList() {
+        const container = document.getElementById('testsList');
+        const tests = loadAssignedTests();
+        if (tests.length === 0) {
+            container.innerHTML = '<p>No tests assigned yet.</p>';
+            return;
+        }
+        let html = '';
+        tests.forEach((t, idx) => {
+            html += `<div class="card mt-3" style="max-width:600px;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-1">${escapeHtml(t.title)}</h5>
+                            <button class="btn btn-primary start-test" data-test-index="${idx}">Start</button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // show a test form when start clicked
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('start-test')) {
+            const index = e.target.getAttribute('data-test-index');
+            const tests = loadAssignedTests();
+            const test = tests[index];
+            if (!test) return;
+            renderTestForm(test, index);
+        }
+    });
+
+    function renderTestForm(test, idx) {
+        const container = document.getElementById('testsList');
+        let formHtml = `<div class="card mt-3" style="max-width:800px;">
+                            <div class="card-body">
+                                <h5>${test.title}</h5>
+                                <form id="takeTestForm">
+`;
+        test.questions.forEach((q, i) => {
+            formHtml += `<div class="mb-3">
+                            <label class="form-label">${escapeHtml(q)}</label>
+                            <input type="text" class="form-control" name="answer" data-idx="${i}" required>
+                        </div>`;
+        });
+        formHtml += `<button type="submit" class="btn btn-success">Submit Answers</button>
+                                </form>
+                            </div>
+                        </div>`;
+        container.innerHTML = formHtml;
+        const takeForm = document.getElementById('takeTestForm');
+        takeForm.addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            const inputs = takeForm.querySelectorAll('input[name="answer"]');
+            let correct = 0;
+            inputs.forEach(inp => {
+                const idx = parseInt(inp.getAttribute('data-idx'));
+                if (inp.value.trim().toLowerCase() === test.answers[idx].toLowerCase()) {
+                    correct += 1;
+                }
+            });
+            const score = Math.round((correct / test.questions.length) * 100);
+            const status = score >= 40 ? 'Passed' : 'Failed';
+            saveTestResult({ testTitle: test.title, studentName: 'John Doe', score, status });
+            // navigate to results
+            const navLink = document.querySelector('[data-target="results-content"]');
+            if (navLink) navLink.click();
+            renderTestsList();
+        });
+    }
+
+    // store result and push to localStorage
+    function saveTestResult(result) {
+        const existing = JSON.parse(localStorage.getItem('testResults') || '[]');
+        existing.push(result);
+        localStorage.setItem('testResults', JSON.stringify(existing));
+    }
+
+    // initial render of test list, subjects, sidebar and attendance subjects
+    document.addEventListener('DOMContentLoaded', function() {
+        renderTestsList();
+        renderResults();
+        renderSubjects();
+        renderSidebarSubjects();
+        renderAttendanceSubjects();
+        renderSubjectsSection();
+        renderSidebarCatalog();
+    });
+
+    // render results when results section activated
+    function renderResults() {
+        const container = document.getElementById('results-container');
+        if (!container) return;
+        const results = JSON.parse(localStorage.getItem('testResults') || '[]');
+        if (results.length === 0) {
+            container.innerHTML = '<p>No results yet.</p>';
+            return;
+        }
+        let html = '';
+        results.forEach(r => {
+            html += `<div class="card mt-3" style="max-width:600px;">
+                        <div class="card-body">
+                            <h5 class="card-title">${escapeHtml(r.testTitle)}</h5>
+                            <p>Score: <strong>${r.score}%</strong></p>
+                            <p>Status: ${escapeHtml(r.status)}</p>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // render subjects in student details with icons from catalog
+    function renderSubjects() {
+        const display = document.getElementById('subjectDisplay');
+        if (!display) return;
+        const subjectsObj = loadSubjectAssignments();
+        const name = 'John Doe'; // hardcoded student name for demo
+        const list = subjectsObj[name] || [];
+        const catalog = loadAvailableSubjects();
+        if (list.length === 0) {
+            display.innerHTML = '<p><strong>Subjects:</strong> None assigned</p>';
+        } else {
+            let html = '<p><strong>Subjects:</strong></p><div>';
+            list.forEach(sub => {
+                if (isBlacklistedSubject(sub)) return;
+                const meta = catalog.find(c => c.name === sub) || {icon: 'bi-book'};
+                html += `<span class="badge"><i class="bi ${meta.icon}"></i> ${sub}</span>`;
+            });
+            html += '</div>';
+            display.innerHTML = html;
+        }
+    }
+
+    function renderSubjectsSection() {
+        const container = document.getElementById('subjectsArea');
+        if (!container) return;
+        const subjectsObj = loadSubjectAssignments();
+        const catalog = loadAvailableSubjects();
+        const studentName = (localStorage.getItem('studentName') || 'John Doe').trim() || 'John Doe';
+        const list = (subjectsObj[studentName] || []).filter(sub => !isBlacklistedSubject(sub));
+
+        if (list.length === 0) {
+            container.innerHTML = '<p class="text-muted mb-0">No subjects assigned by faculty yet.</p>';
+            return;
+        }
+
+        let html = '';
+        list.forEach(sub => {
+            const meta = catalog.find(c => c.name === sub) || { icon: 'bi-book' };
+            html += `<div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body d-flex align-items-center"><span class="subject-icon"><i class="bi ${meta.icon}"></i></span><strong>${escapeHtml(sub)}</strong></div></div></div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // update results whenever sections change
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const target = this.getAttribute('data-target');
+            if (target === 'results-content') {
+                renderResults();
+            }
+            if (target === 'student-details') {
+                renderSubjects();
+                renderSidebarSubjects();
+            }
+            if (target === 'subjects-content') {
+                renderSubjectsSection();
+            }
+        });
+    });
+
+    // render subjects in sidebar
+    function renderSidebarSubjects() {
+        const sidebar = document.getElementById('sidebar-subjects');
+        if (!sidebar) return;
+        const subjectsObj = loadSubjectAssignments();
+        const name = 'John Doe';
+        const list = subjectsObj[name] || [];
+        const catalog = loadAvailableSubjects();
+        if (list.length === 0) {
+            sidebar.innerHTML = '';
+        } else {
+            let html = '';
+            list.forEach(sub => {
+                const meta = catalog.find(c => c.name === sub) || {icon: 'bi-book'};
+                html += `<span class="badge"><i class="bi ${meta.icon}"></i> ${sub}</span>`;
+            });
+            sidebar.innerHTML = html;
+        }
+    }
+
+    // render the full catalog in the sidebar (icons + names)
+    function renderSidebarCatalog() {
+        const listContainer = document.getElementById('sidebar-catalog-list');
+        if (!listContainer) return;
+        const catalog = loadAvailableSubjects();
+        if (!catalog.length) { listContainer.innerHTML = '<div class="text-white-50">No subjects</div>'; return; }
+        let html = '';
+        catalog.filter(c => !isBlacklistedSubject(c.name)).forEach(s => {
+            html += `<div class="catalog-item"><div style="display:flex;align-items:center;gap:8px;"><i class="bi ${s.icon}"></i><span class="name">${escapeHtml(s.name)}</span></div><div><button class="att-btn" data-sub="${escapeHtml(s.name)}">Mark</button></div></div>`;
+        });
+        listContainer.innerHTML = html;
+    }
+
+    // click handler for sidebar mark buttons (open attendance for that subject)
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest && e.target.closest('.att-btn');
+        if (!btn) return;
+        const sub = btn.getAttribute('data-sub');
+        if (!sub) return;
+        // open attendance section and subject
+        showSection('attendance-content');
+        openSubjectAttendance(sub);
+    });
+
+    // render available subjects for attendance and attach open handlers
+    function renderAttendanceSubjects() {
+        const container = document.getElementById('attendanceSubjects');
+        const catalog = loadAvailableSubjects();
+        if (!container) return;
+        if (!catalog.length) {
+            container.innerHTML = '<p>No subjects created yet.</p>';
+            return;
+        }
+        let html = '';
+        catalog.filter(c => !isBlacklistedSubject(c.name)).forEach(s => {
+            html += `<div class="card d-inline-flex align-items-center p-2 me-2 mb-2" style="width:220px;">
+                        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+                            <div class="subject-icon"><i class="bi ${s.icon}"></i></div>
+                            <div style="flex:1"><strong>${s.name}</strong></div>
+                            <div><button class="btn btn-sm btn-outline-primary open-sub-att" data-sub="${escapeHtml(s.name)}">Open</button></div>
+                        </div>
+                     </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // open subject attendance UI
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('open-sub-att')) {
+            const sub = e.target.getAttribute('data-sub');
+            openSubjectAttendance(sub);
+        }
+    });
+
+    function openSubjectAttendance(subject) {
+        const area = document.getElementById('attendanceArea');
+        if (!area) return;
+        // find students assigned to this subject by inverting studentSubjects
+        const subjectsObj = loadSubjectAssignments();
+        const students = Object.keys(subjectsObj).filter(st => (subjectsObj[st] || []).includes(subject));
+        if (!students.length) {
+            area.innerHTML = `<p>No students assigned to <strong>${escapeHtml(subject)}</strong>.</p>`;
+            return;
+        }
+        let html = `<form id="subjectAttendanceForm"><div class="d-flex justify-content-between align-items-center mb-3"><h4>Attendance for ${escapeHtml(subject)}</h4><button class="btn btn-primary" type="submit">Save Attendance</button></div><table class="table"><thead><tr><th>Student</th><th>Present</th></tr></thead><tbody>`;
+        students.forEach(s => {
+            html += `<tr><td>${escapeHtml(s)}</td><td><input type="checkbox" name="present" value="${escapeHtml(s)}"></td></tr>`;
+        });
+        html += `</tbody></table><button class="btn btn-primary">Save Attendance</button></form>`;
+        area.innerHTML = html;
+        const form = document.getElementById('subjectAttendanceForm');
+        form.addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            const checked = Array.from(form.querySelectorAll('input[name="present"]:checked')).map(i=>i.value);
+            const record = { subject: subject, date: new Date().toISOString().slice(0,10), present: checked };
+            const all = JSON.parse(localStorage.getItem('attendanceRecords') || '[]');
+            all.push(record);
+            localStorage.setItem('attendanceRecords', JSON.stringify(all));
+            alert('Attendance saved');
+        });
+    }
+
+    // previous code continue
+    
+</script>
+
+</body>
+</html>

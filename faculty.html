@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty Dashboard - CMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- bootstrap icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg,#1e3c72,#2a5298);
+            height: 100vh;
+            padding: 20px;
+            position: fixed;
+            width: 250px;
+            overflow-y: auto;
+        }
+        .sidebar .profile img {
+            border: 2px solid #fff;
+        }
+        .sidebar .profile h5 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .sidebar h4 {
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .sidebar .nav-link:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            background:#f0f4f8;
+            min-height:100vh;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        /* decorative blobs */
+        body {
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        body::before {
+            width: 600px;
+            height: 600px;
+            background: #667eea;
+            top: -200px;
+            left: -200px;
+        }
+        body::after {
+            width: 500px;
+            height: 500px;
+            background: #764ba2;
+            bottom: -150px;
+            right: -150px;
+        }
+        /* college header box for faculty */
+        .college-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .college-header .header-content {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        .college-header .logo-section {
+            flex-shrink: 0;
+        }
+        .college-header .logo-section img {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .college-header .details-section {
+            flex-grow: 1;
+        }
+        .college-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .college-header .subtitle {
+            font-size: 1.1rem;
+            margin: 5px 0;
+            opacity: 0.95;
+        }
+        .college-header .location {
+            font-size: 1rem;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+        .college-header .location i {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="profile text-center mb-3">
+        <div class="rounded-circle mb-2" style="width:80px;height:80px;line-height:80px;font-size:2rem;background:#ecf0f1;color:#2c3e50;display:inline-block;">
+            👨‍🏫
+        </div>
+        <h5 id="facultyName" style="color:white;">Faculty Name</h5>
+    </div>
+    
+    <h1></h1>
+    <h4>Faculty Portal</h4>
+    <hr style="border-color: #555;">
+    <div class="nav flex-column">
+        <a class="nav-link active" href="#" onclick="showSection(event, 'add-marks')"><i class="bi bi-journal-text"></i> Add Marks</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'update-attendance')"><i class="bi bi-calendar-check"></i> Update Attendance</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'upload-notes')"><i class="bi bi-upload"></i> Upload Notes</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'manage-subjects')"><i class="bi bi-book"></i> Manage Subjects</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'assign-tests')"><i class="bi bi-pencil-square"></i> Assign Tests</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'evaluate-tests')"><i class="bi bi-bar-chart"></i> Evaluate Tests</a>
+        <a class="nav-link" href="#" onclick="showSection(event, 'view-students')"><i class="bi bi-people"></i> View Students</a>
+        <hr style="border-color: #555;">
+        <a class="nav-link text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- College Header Box -->
+    <div class="college-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <img src="https://via.placeholder.com/100/667eea/ffffff?text=NAAC" alt="College Logo" />
+            </div>
+            <div class="details-section">
+                <h1>NAAC University</h1>
+                <p class="subtitle">NAAC Affiliated Institution</p>
+                <p class="location">
+                    📍 123 Education Street, University Campus, New Delhi - 110001 | 
+                    <span>Phone: +91-11-2345-6789 | Email: info@naacuniversity.edu</span>
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- Add Marks Section -->
+    <div id="add-marks" class="section active">
+        <h2>Add Marks</h2>
+        <div class="card shadow p-4 mt-3">
+            <form>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Select Subject</label>
+                            <select class="form-select" required>
+                                <option value="">Choose a subject...</option>
+                                <option value="math">Mathematics</option>
+                                <option value="programming">Programming</option>
+                                <option value="database">Database Systems</option>
+                                <option value="networks">Computer Networks</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Select Class</label>
+                            <select class="form-select" required>
+                                <option value="">Choose a class...</option>
+                                <option value="cs-a">CS-A</option>
+                                <option value="cs-b">CS-B</option>
+                                <option value="cs-c">CS-C</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Internal Marks</th>
+                                <th>Assignment Marks</th>
+                                <th>Total Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>001</td>
+                                <td>John Doe</td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><span class="badge bg-success">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>002</td>
+                                <td>Jane Smith</td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><span class="badge bg-success">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>003</td>
+                                <td>Mike Johnson</td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><input type="number" class="form-control form-control-sm" min="0" max="100" placeholder="0"></td>
+                                <td><span class="badge bg-success">0</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Marks</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Attendance Section -->
+    <div id="update-attendance" class="section">
+        <h2>Update Attendance</h2>
+        <div class="card shadow p-4 mt-3">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Select Subject</label>
+                    <select class="form-select" required>
+                        <option value="">Choose a subject...</option>
+                        <option value="math">Mathematics</option>
+                        <option value="programming">Programming</option>
+                        <option value="database">Database Systems</option>
+                        <option value="networks">Computer Networks</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Select Class</label>
+                    <select class="form-select" required>
+                        <option value="">Choose a class...</option>
+                        <option value="cs-a">CS-A</option>
+                        <option value="cs-b">CS-B</option>
+                        <option value="cs-c">CS-C</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Present</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>001</td>
+                            <td>John Doe</td>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td>Jane Smith</td>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                        </tr>
+                        <tr>
+                            <td>003</td>
+                            <td>Mike Johnson</td>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                        </tr>
+                        <tr>
+                            <td>004</td>
+                            <td>Sarah Williams</td>
+                            <td><input type="checkbox" class="form-check-input"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-success">Mark Attendance</button>
+        </div>
+    </div>
+
+    <!-- Manage Subjects Section -->
+    <div id="manage-subjects" class="section">
+        <h2>Manage Student Subjects</h2>
+        <div class="card shadow p-4 mt-3">
+            <!-- Subject assignment form (select from catalog) -->
+            <form id="subjectForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="subjectStudent" required placeholder="e.g. John Doe">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Subject Name</label>
+                        <select class="form-select" id="subjectName" required>
+                            <option value="">-- select subject --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Or choose a branch</label>
+                        <select class="form-select" id="branchSelect">
+                            <option value="">-- select branch --</option>
+                            <option value="cs">Computer Science</option>
+                            <option value="it">Information Technology</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Subject</button>
+                <button type="button" class="btn btn-secondary ms-2" id="addBranchSubjects">Add All Branch Subjects</button>
+            </form>
+            <hr>
+            <!-- Subject catalog creation -->
+            <h5>Create New Subject</h5>
+            <form id="createSubjectForm" class="row g-3 align-items-end mt-2">
+                <div class="col-md-6">
+                    <label class="form-label">Subject Name</label>
+                    <input type="text" class="form-control" id="catalogSubjectName" placeholder="e.g. Data Structures" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Icon</label>
+                    <select id="catalogSubjectIcon" class="form-select">
+                        <option value="bi-book">Book</option>
+                        <option value="bi-code">Code</option>
+                        <option value="bi-laptop">Laptop</option>
+                        <option value="bi-tools">Tools</option>
+                        <option value="bi-file-earmark-text">Notes</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success" id="createSubjectBtn">Create</button>
+                </div>
+            </form>
+            <div id="subjectList" class="mt-4"></div>
+        </div>
+    </div>
+
+    <!-- Assign Tests Section -->
+    <div id="assign-tests" class="section">
+        <h2>Assign Tests</h2>
+        <div class="card shadow p-4 mt-3">
+            <form id="assignTestForm">
+                <div class="mb-3">
+                    <label class="form-label">Test Title</label>
+                    <input type="text" class="form-control" required id="testTitle">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Questions (one per line)</label>
+                    <textarea class="form-control" rows="5" required id="testQuestions"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Answer Key (one answer per line, matching questions)</label>
+                    <textarea class="form-control" rows="5" required id="testAnswers"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Assign Test</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Evaluate Tests Section -->
+    <div id="evaluate-tests" class="section">
+        <h2>Evaluate Test Submissions</h2>
+        <div id="resultsList" class="mt-3"></div>
+    </div>
+    <!-- Upload Notes Section -->
+    <div id="upload-notes" class="section">
+        <h2>Upload Notes</h2>
+        <div class="card shadow p-4 mt-3">
+            <div class="d-flex justify-content-end mb-2">
+                <button class="btn btn-sm btn-secondary" id="backFromNotes">Back</button>
+            </div>
+            <form>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Select Subject</label>
+                            <select class="form-select" required>
+                                <option value="">Choose a subject...</option>
+                                <option value="math">Mathematics</option>
+                                <option value="programming">Programming</option>
+                                <option value="database">Database Systems</option>
+                                <option value="networks">Computer Networks</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Topic / Chapter</label>
+                            <input type="text" class="form-control" placeholder="Enter topic name" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload Document</label>
+                    <input type="file" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx" required>
+                    <small class="form-text text-muted">Supported formats: PDF, DOC, DOCX, PPT, PPTX</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" rows="3" placeholder="Add a brief description..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Upload Notes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Students Section -->
+    <div id="view-students" class="section">
+        <h2>View Students</h2>
+        <div class="card shadow p-4 mt-3">
+            <div class="d-flex justify-content-end mb-3">
+                <button class="btn btn-sm btn-secondary" id="backFromStudents">Back</button>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Select Class</label>
+                <select class="form-select" onchange="filterStudents()">
+                    <option value="">All Classes</option>
+                    <option value="cs-a">CS-A</option>
+                    <option value="cs-b">CS-B</option>
+                    <option value="cs-c">CS-C</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Class</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>001</td>
+                            <td>John Doe</td>
+                            <td>john@example.com</td>
+                            <td>CS-A</td>
+                            <td>9876543210</td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td>Jane Smith</td>
+                            <td>jane@example.com</td>
+                            <td>CS-A</td>
+                            <td>9876543211</td>
+                        </tr>
+                        <tr>
+                            <td>003</td>
+                            <td>Mike Johnson</td>
+                            <td>mike@example.com</td>
+                            <td>CS-B</td>
+                            <td>9876543212</td>
+                        </tr>
+                        <tr>
+                            <td>004</td>
+                            <td>Sarah Williams</td>
+                            <td>sarah@example.com</td>
+                            <td>CS-C</td>
+                            <td>9876543213</td>
+                        </tr>
+                        <tr>
+                            <td>005</td>
+                            <td>Tom Brown</td>
+                            <td>tom@example.com</td>
+                            <td>CS-B</td>
+                            <td>9876543214</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showSection(event, sectionId) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+
+        // Hide all sections
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => section.classList.remove('active'));
+
+        // Remove active class from all links
+        const navLinks = document.querySelectorAll('.sidebar .nav-link');
+        navLinks.forEach(link => link.classList.remove('active'));
+
+        // Show selected section
+        const targetEl = document.getElementById(sectionId);
+        if (targetEl) targetEl.classList.add('active');
+
+        // Add active class to the clicked nav-link (handles clicks on icon/text)
+        let clickedLink = null;
+        try {
+            clickedLink = (event && event.target) ? event.target.closest('.nav-link') : null;
+        } catch (e) { clickedLink = null; }
+        if (clickedLink) clickedLink.classList.add('active');
+    }
+
+    function filterStudents() {
+        // Placeholder for filter functionality
+        console.log('Filtering students...');
+    }
+
+
+    // localStorage helpers for tests, results, and subjects
+    function loadAssignedTests() {
+        return JSON.parse(localStorage.getItem('assignedTests') || '[]');
+    }
+    function saveAssignedTests(tests) {
+        localStorage.setItem('assignedTests', JSON.stringify(tests));
+    }
+
+    function loadResults() {
+        return JSON.parse(localStorage.getItem('testResults') || '[]');
+    }
+    function saveResults(results) {
+        localStorage.setItem('testResults', JSON.stringify(results));
+    }
+
+    function loadSubjects() {
+        return JSON.parse(localStorage.getItem('studentSubjects') || '{}');
+    }
+    function saveSubjects(obj) {
+        localStorage.setItem('studentSubjects', JSON.stringify(obj));
+    }
+
+    // Handle assign test form submission
+    const assignForm = document.getElementById('assignTestForm');
+    if (assignForm) {
+        assignForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('testTitle').value.trim();
+            const questions = document.getElementById('testQuestions').value.trim().split('\n').map(q => q.trim()).filter(q => q);
+            const answers = document.getElementById('testAnswers').value.trim().split('\n').map(a => a.trim()).filter(a => a);
+            if (questions.length !== answers.length) {
+                alert('Number of questions and answers must match');
+                return;
+            }
+            const tests = loadAssignedTests();
+            tests.push({ title: escapeHtml(title), questions: questions.map(q=>escapeHtml(q)), answers: answers.map(a=>escapeHtml(a)) });
+            saveAssignedTests(tests);
+            alert('Test assigned successfully');
+            assignForm.reset();
+        });
+    }
+
+    // Handle subjects form
+    const subjectForm = document.getElementById('subjectForm');
+    if (subjectForm) {
+        subjectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = document.getElementById('subjectStudent').value.trim();
+            const sub = document.getElementById('subjectName').value.trim();
+            if (!student || !sub) return;
+            const subjectsObj = loadSubjects();
+            if (!subjectsObj[student]) subjectsObj[student] = [];
+            if (!subjectsObj[student].includes(sub)) {
+                subjectsObj[student].push(sub);
+            }
+            saveSubjects(subjectsObj);
+            alert('Subject added to ' + student);
+            subjectForm.reset();
+            renderSubjectList();
+        });
+    }
+
+    // preset branch subjects
+    const branchSubjects = {
+        cs: ['Data Structures', 'Algorithms', 'Operating Systems', 'Computer Networks', 'Database Systems'],
+        it: ['Web Technologies', 'Software Engineering', 'Cyber Security', 'Mobile Computing', 'Computer Graphics']
+    };
+    // available subject catalog (stored as [{name,icon}])
+    function loadAvailableSubjects() {
+        return JSON.parse(localStorage.getItem('availableSubjects') || '[]');
+    }
+    function saveAvailableSubjects(arr) {
+        localStorage.setItem('availableSubjects', JSON.stringify(arr));
+    }
+    // hide any unwanted subjects (case-insensitive)
+    function isBlacklistedSubject(name) {
+        if (!name) return false;
+        const n = name.toLowerCase().trim();
+        return n === 'data structure' || n === 'data structures';
+    }
+    function renderSubjectCatalog() {
+        const sel = document.getElementById('subjectName');
+        if (!sel) return;
+        const catalog = loadAvailableSubjects();
+        sel.innerHTML = '<option value="">-- select subject --</option>';
+        catalog.filter(c => !isBlacklistedSubject(c.name)).forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.name;
+            opt.textContent = s.name;
+            sel.appendChild(opt);
+        });
+    }
+    // add branch subjects button
+    const branchBtn = document.getElementById('addBranchSubjects');
+    if (branchBtn) {
+        branchBtn.addEventListener('click', function() {
+            const branch = document.getElementById('branchSelect').value;
+            const student = document.getElementById('subjectStudent').value.trim();
+            if (!branch) { alert('Select a branch first'); return; }
+            if (!student) { alert('Enter student name'); return; }
+            const subjectsObj = loadSubjects();
+            if (!subjectsObj[student]) subjectsObj[student] = [];
+            // ensure branch subjects exist in catalog and assign
+            const catalog = loadAvailableSubjects();
+            branchSubjects[branch].forEach(sub => {
+                if (!subjectsObj[student].includes(sub)) {
+                    subjectsObj[student].push(sub);
+                }
+                if (!catalog.find(c => c.name === sub)) {
+                    catalog.push({ name: sub, icon: 'bi-book' });
+                }
+            });
+            saveAvailableSubjects(catalog);
+            saveSubjects(subjectsObj);
+            alert('Added ' + branch + ' subjects to ' + student);
+            subjectForm.reset();
+            renderSubjectList();
+            renderSubjectCatalog();
+        });
+    }
+    function renderSubjectList() {
+        const container = document.getElementById('subjectList');
+        if (!container) return;
+        const subjectsObj = loadSubjects();
+        let html = '<h5>Current Assignments</h5>';
+        Object.keys(subjectsObj).forEach(student => {
+            const list = (subjectsObj[student] || []).filter(s => !isBlacklistedSubject(s));
+            html += `<p><strong>${escapeHtml(student)}:</strong> ${list.join(', ')}</p>`;
+        });
+        // show catalog too
+        const catalog = loadAvailableSubjects();
+        if (catalog.length) {
+            html += '<hr><h6>Subject Catalog</h6><div class="d-flex flex-wrap">';
+            catalog.filter(c => !isBlacklistedSubject(c.name)).forEach(s => {
+                html += `<div class="me-3 mb-2"><i class="bi ${s.icon}"></i> ${escapeHtml(s.name)}</div>`;
+            });
+            html += '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', renderSubjectList);
+    document.addEventListener('DOMContentLoaded', renderSubjectCatalog);
+    document.addEventListener('DOMContentLoaded', renderFacultySidebarCatalog);
+    document.addEventListener('DOMContentLoaded', renderSubjectCatalog);
+
+    // create subject catalog form
+    const createSubjectForm = document.getElementById('createSubjectForm');
+    if (createSubjectForm) {
+        createSubjectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('catalogSubjectName').value.trim();
+            const icon = document.getElementById('catalogSubjectIcon').value || 'bi-book';
+            if (!name) return;
+            const catalog = loadAvailableSubjects();
+            if (!catalog.find(c => c.name === name)) {
+                catalog.push({ name, icon });
+                saveAvailableSubjects(catalog);
+                alert('Subject added to catalog');
+                document.getElementById('catalogSubjectName').value = '';
+                renderSubjectCatalog();
+                renderSubjectList();
+            } else {
+                alert('Subject already exists in catalog');
+            }
+        });
+    }
+
+    // when assigning subject using subjectForm, ensure subject comes from catalog
+    if (subjectForm) {
+        subjectForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = document.getElementById('subjectStudent').value.trim();
+            const sub = document.getElementById('subjectName').value.trim();
+            if (!student || !sub) { alert('Student and subject required'); return; }
+            const subjectsObj = loadSubjects();
+            if (!subjectsObj[student]) subjectsObj[student] = [];
+            if (!subjectsObj[student].includes(sub)) subjectsObj[student].push(sub);
+            saveSubjects(subjectsObj);
+            alert('Subject assigned to ' + student);
+            subjectForm.reset();
+            renderSubjectList();
+        });
+    }
+
+    // helper to escape HTML
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, function(m) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m];
+        });
+    }
+
+    // render subject catalog in the faculty left sidebar
+    function renderFacultySidebarCatalog() {
+        const listContainer = document.getElementById('faculty-sidebar-subjects-list');
+        if (!listContainer) return;
+        const catalog = loadAvailableSubjects();
+        if (!catalog.length) { listContainer.innerHTML = '<div style="color:#fff;opacity:0.8">No subjects</div>'; return; }
+        let html = '';
+        catalog.filter(c => !isBlacklistedSubject(c.name)).forEach(s => {
+            html += `<div class="catalog-item" style="color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;"><i class="bi ${s.icon}"></i><span style="font-size:0.95rem">${escapeHtml(s.name)}</span></div><div><button class="att-btn" data-sub="${escapeHtml(s.name)}">Mark</button></div></div>`;
+        });
+        listContainer.innerHTML = html;
+    }
+
+    // back button handlers for notes and students
+    document.addEventListener('DOMContentLoaded', function() {
+        const backNotes = document.getElementById('backFromNotes');
+        if (backNotes) {
+            backNotes.addEventListener('click', function() {
+                showSection({preventDefault:function(){}}, 'add-marks');
+            });
+        }
+        const backStu = document.getElementById('backFromStudents');
+        if (backStu) {
+            backStu.addEventListener('click', function() {
+                showSection({preventDefault:function(){}}, 'add-marks');
+            });
+        }
+    });
+
+    // Display evaluation list when evaluate section shown
+    function refreshEvaluations() {
+        const container = document.getElementById('resultsList');
+        if (!container) return;
+        const results = loadResults();
+        if (results.length === 0) {
+            container.innerHTML = '<p>No submissions yet.</p>';
+            return;
+        }
+        let html = '';
+        results.forEach(r => {
+            html += `<div class="card mb-2">
+                        <div class="card-body">
+                            <h5 class="card-title">${escapeHtml(r.testTitle)}</h5>
+                            <p>Student: ${escapeHtml(r.studentName)}</p>
+                            <p>Score: <strong>${r.score}%</strong> (${escapeHtml(r.status)})</p>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    // attach listener to nav links to refresh when evaluate page clicked
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        link.addEventListener('click', function() {
+            const sectionId = this.getAttribute('onclick').match(/'(.+)'/)[1];
+            if (sectionId === 'evaluate-tests') {
+                setTimeout(refreshEvaluations, 50);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

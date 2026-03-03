@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#e6e6e6;
+}
+
+.container{
+    width:900px;
+    height:500px;
+    background:#f4f4f4;
+    border-radius:20px;
+    display:flex;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Left Side */
+.left{
+    flex:1;
+    background:linear-gradient(135deg,#6c63ff,#4834d4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    padding:40px;
+    text-align:center;
+}
+
+.left h2{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.left p{
+    font-size:14px;
+    opacity:0.9;
+}
+
+/* Right Side */
+.right{
+    flex:1;
+    background:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    width:320px;
+}
+
+/* Toggle Buttons */
+.toggle{
+    display:flex;
+    justify-content:center;
+    margin-bottom:20px;
+    background:#f0f0f0;
+    border-radius:30px;
+    padding:5px;
+}
+
+.toggle button{
+    flex:1;
+    border:none;
+    background:none;
+    padding:8px 0;
+    border-radius:30px;
+    cursor:pointer;
+    font-weight:500;
+}
+
+.toggle .active{
+    background:#6c63ff;
+    color:white;
+}
+
+/* Form */
+.login-box h3{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+.input-group input{
+    width:100%;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    outline:none;
+}
+
+.input-group input:focus{
+    border-color:#6c63ff;
+}
+
+.forgot{
+    text-align:right;
+    font-size:12px;
+    margin-bottom:15px;
+}
+
+.forgot a{
+    text-decoration:none;
+    color:#6c63ff;
+}
+
+.login-btn{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:linear-gradient(to right,#6c63ff,#4834d4);
+    color:white;
+    font-weight:500;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.login-btn:hover{
+    opacity:0.9;
+}
+
+/* Responsive */
+@media(max-width:900px){
+    .container{
+        flex-direction:column;
+        width:90%;
+        height:auto;
+    }
+    .left{
+        display:none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Left Side -->
+    <div class="left">
+        <div>
+            <h2>Welcome to Smart CMS</h2>
+            <p>Manage students, teachers and academic records easily with our modern system.</p>
+        </div>
+    </div>
+
+    <!-- Right Side -->
+    <div class="right">
+        <div class="login-box">
+
+            <div class="toggle">
+                <button class="active" onclick="switchTab(this)">Student</button>
+                <button onclick="switchTab(this)">Teacher</button>
+            </div>
+
+            <h3>LOG IN</h3>
+
+            <form onsubmit="return handleLogin(event)">
+                <div class="input-group">
+                    <input type="email" placeholder="Email Address" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" placeholder="Password" required>
+                </div>
+
+                <div class="forgot">
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">Log In</button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+function switchTab(element){
+    document.querySelectorAll('.toggle button')
+        .forEach(btn => btn.classList.remove('active'));
+    element.classList.add('active');
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+    // determine which tab is active
+    const activeTab = document.querySelector('.toggle .active').textContent.trim();
+    if (activeTab === 'Teacher') {
+        window.location.href = 'faculty.html';
+    } else {
+        window.location.href = 'dashboard.html';
+    }
+    return false;
+}
+</script>
+
+</body>
+</html>
